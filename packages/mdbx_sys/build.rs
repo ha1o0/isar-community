@@ -57,6 +57,13 @@ impl ParseCallbacks for Callbacks {
 }
 
 fn ensure_libmdbx(out_dir: &Path) -> PathBuf {
+    println!("cargo:rerun-if-env-changed=ISAR_LIBMDBX_SOURCE");
+    if let Some(source) = env::var_os("ISAR_LIBMDBX_SOURCE") {
+        let source = PathBuf::from(source).canonicalize().expect("invalid ISAR_LIBMDBX_SOURCE");
+        assert!(source.join("mdbx.h").is_file(), "ISAR_LIBMDBX_SOURCE must contain mdbx.h");
+        println!("cargo:rerun-if-changed={}", source.display());
+        return source;
+    }
     let libmdbx_dir = out_dir.join("libmdbx");
     if libmdbx_dir.exists() {
         let _ = fs::remove_dir_all(&libmdbx_dir);
